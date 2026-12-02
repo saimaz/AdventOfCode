@@ -1,22 +1,21 @@
 from typing import List
 
 
-def solve(data: List[str]):
+def parse_ranges(data: List[str]):
     ranges = []
-    for part in ",".join(data).split(","):
-        part = part.strip()
-        if not part:
-            continue
-        lo, hi = part.split("-")
-        ranges.append((int(lo), int(hi)))
+    for part in "".join(data).split(","):
+        if part.strip():
+            lo, hi = part.strip().split("-")
+            ranges.append((int(lo), int(hi)))
+    return ranges
 
+
+def solve(data: List[str]):
     total = 0
-    for lo, hi in ranges:
-        # An invalid ID is s repeated twice. Generate candidates by half-length.
-        for half_len in range(1, 6):
-            start = 1 if half_len == 1 else 10 ** (half_len - 1)
-            for s in range(start, 10 ** half_len):
-                n = int(str(s) * 2)
+    for lo, hi in parse_ranges(data):
+        for half_len in range(1, len(str(hi)) // 2 + 1):
+            for half in range(10 ** (half_len - 1), 10 ** half_len):
+                n = int(str(half) * 2)
                 if lo <= n <= hi:
                     total += n
     return total

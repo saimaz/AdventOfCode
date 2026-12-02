@@ -1,39 +1,28 @@
 from typing import List
 
 
-def is_repeated(n: int) -> bool:
-    s = str(n)
-    L = len(s)
-    for k in range(1, L // 2 + 1):
-        if L % k == 0 and s == s[:k] * (L // k):
-            return True
-    return False
+def parse_ranges(data: List[str]):
+    ranges = []
+    for part in "".join(data).split(","):
+        if part.strip():
+            lo, hi = part.strip().split("-")
+            ranges.append((int(lo), int(hi)))
+    return ranges
 
 
 def solve(data: List[str]):
-    ranges = []
-    for part in ",".join(data).replace("\n", "").split(","):
-        part = part.strip()
-        if not part:
-            continue
-        lo, hi = part.split("-")
-        ranges.append((int(lo), int(hi)))
-
     total = 0
-    for lo, hi in ranges:
+    for lo, hi in parse_ranges(data):
         found = set()
-        for L in range(len(str(lo)), len(str(hi)) + 1):
-            for k in range(1, L // 2 + 1):
-                if L % k != 0:
+        for length in range(len(str(lo)), len(str(hi)) + 1):
+            for size in range(1, length // 2 + 1):
+                if length % size != 0:
                     continue
-                reps = L // k
-                for chunk in range(10 ** (k - 1), 10 ** k):
-                    s = str(chunk) * reps
-                    n = int(s)
+                for chunk in range(10 ** (size - 1), 10 ** size):
+                    n = int(str(chunk) * (length // size))
                     if lo <= n <= hi:
                         found.add(n)
         total += sum(found)
-
     return total
 
 
