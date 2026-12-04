@@ -1,0 +1,46 @@
+from typing import List
+
+
+def find_start(data: List[str]):
+    for r, row in enumerate(data):
+        c = row.find('S')
+        if c != -1:
+            return r, c
+
+
+def solve(data: List[str]):
+    start_r, start_c = find_start(data)
+    timelines = {start_c: 1}
+
+    for row in data[start_r + 1:]:
+        next_timelines = {}
+        for c, count in timelines.items():
+            if 0 <= c < len(row) and row[c] == '^':
+                for next_c in (c - 1, c + 1):
+                    next_timelines[next_c] = next_timelines.get(next_c, 0) + count
+            else:
+                next_timelines[c] = next_timelines.get(c, 0) + count
+        timelines = next_timelines
+
+    return sum(timelines.values())
+
+
+def get_test_data():
+    return """
+.......S.......
+...............
+.......^.......
+...............
+......^.^......
+...............
+.....^.^.^.....
+...............
+....^.^...^....
+...............
+...^.^...^.^...
+...............
+..^...^.....^..
+...............
+.^.^.^.^.^...^.
+...............
+"""
